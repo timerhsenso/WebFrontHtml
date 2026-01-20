@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RhSensoERP - Sistema de Gestão</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- jQuery (necessário para DataTables) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- DataTables CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+
+    <style>
+        /* ============================================================
+           RESET & ROOT
+        ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Cores */
+            --primary: #1e88e5;
+            --primary-dark: #1565c0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+
+            /* Grays */
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+
+            /* Layout */
+            --sidebar-width: 220px;
+            --topbar-height: 60px;
+            --sidebar-bg: #2f4050;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            line-height: 1.6;
+        }
+
+        /* ============================================================
+           SIDEBAR
+        ============================================================ */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #a7b1c2;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-logo {
+            padding: 1.25rem 1.5rem;
+            background: rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-nav {
+            padding: 1rem 0;
+            list-style: none;
+        }
+
+        .nav-header {
+            padding: 0.75rem 1.5rem 0.5rem;
+            color: #5f6b7a;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: #a7b1c2;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            border-left: 3px solid var(--primary);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* ============================================================
+           TOPBAR
+        ============================================================ */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: var(--topbar-height);
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 999;
+        }
+
+        .topbar-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .topbar-user img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+        }
+
+        /* ============================================================
+           MAIN CONTENT
+        ============================================================ */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--topbar-height);
+            padding: 1.5rem;
+            min-height: calc(100vh - var(--topbar-height));
+        }
+
+        #pageContent {
+            transition: opacity 0.3s ease;
+        }
+
+        /* ============================================================
+           LOADER
+        ============================================================ */
+        #contentLoader {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--gray-200);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #contentLoader p {
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <a href="#" data-route="dashboard">
+                <i class="fas fa-building"></i>
+                RhSensoERP
+            </a>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li>
+                <a class="nav-link" data-route="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <li class="nav-header">Cadastros</li>
+
+            <li>
+                <a class="nav-link" data-route="fornecedores">
+                    <i class="fas fa-truck"></i>
+                    <span>Fornecedores</span>
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link" data-route="clientes">
+                    <i class="fas fa-users"></i>
+                    <span>Clientes</span>
+                </a>
+            </li>
+
+            <li>
+                <a class="nav-link" data-route="produtos">
+                    <i class="fas fa-boxes"></i>
+                    <span>Produtos</span>
+                </a>
+            </li>
+
+            <li class="nav-header">Administração</li>
+
+            <li>
+                <a class="nav-link" data-route="usuarios">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Usuários</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-title">
+            <i class="fas fa-bars"></i>
+        </div>
+
+        <div class="topbar-user">
+            <img src="https://ui-avatars.com/api/?name=Carlos+Silva&background=1e88e5&color=fff" alt="User">
+            <span>Carlos Silva</span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- Loader -->
+        <div id="contentLoader">
+            <div class="spinner"></div>
+            <p>Carregando...</p>
+        </div>
+
+        <!-- Conteúdo dinâmico -->
+        <div id="pageContent">
+            <div style="padding: 3rem; text-align: center;">
+                <i class="fas fa-home" style="font-size: 4rem; color: var(--gray-400);"></i>
+                <h2 style="margin-top: 1rem; color: var(--gray-600);">Bem-vindo ao RhSensoERP</h2>
+                <p style="color: var(--gray-500);">Selecione um item no menu para começar</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/mock-api.js"></script>
+    <!-- Importar aplicação (ES6 Module) -->
+    <script type="module" src="js/app.js"></script>
+
+</body>
+
+</html>
